@@ -1,0 +1,206 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tuition, Fees & Assistance | Woodinville Montessori School</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 0; padding: 0; line-height: 1.6; }
+    header, footer { background: #005a9e; color: #fff; padding: 1rem; text-align: center; }
+    main { max-width: 900px; margin: 2rem auto; padding: 0 1rem; }
+    h1, h2 { color: #005a9e; }
+    img.placeholder { width: 100%; height: 200px; background: #ccc; display: block; margin-bottom: 1rem; }
+    table { width: 100%; border-collapse: collapse; margin: 1rem 0; }
+    th, td { border: 1px solid #ddd; padding: 0.5rem; text-align: left; }
+    th { background: #f4f4f4; }
+    .ta-calculator { border: 1px solid #e0e0e0; padding: 1rem; border-radius: 8px; background: #fafafa; margin-top: 2rem; }
+    .field { margin: 0.75rem 0; }
+    .field label { display:block; font-weight:600; margin-bottom:0.25rem; }
+    .field select { width:100%; max-width:420px; padding:0.5rem; }
+    .actions { margin-top:1rem; display:flex; gap:0.5rem; flex-wrap:wrap; }
+    .primary { background:#005a9e; color:#fff; border:0; padding:0.5rem 0.75rem; border-radius:6px; cursor:pointer; }
+    .secondary { background:#fff; color:#005a9e; border:1px solid #005a9e; padding:0.5rem 0.75rem; border-radius:6px; cursor:pointer; }
+    .link { background:none; border:none; color:#005a9e; cursor:pointer; text-decoration:underline; }
+    .results { margin-top:1.5rem; }
+    .grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap:1rem; }
+    .note, .disclaimer, .footnote { color:#555; font-size:0.9rem; }
+    #students-list { margin-top:1rem; }
+    .student-pill { background:#fff; border:1px solid #ddd; border-radius:6px; padding:0.5rem 0.75rem; margin:0.25rem 0; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Woodinville Montessori School</h1>
+    <p>Tuition, Fees & Assistance</p>
+  </header>
+
+  <main>
+    <img class="placeholder" alt="Placeholder image" />
+
+    <h2>Annual Tuition (2025–2026)</h2>
+    <table>
+      <tr><th>Program</th><th>Tuition</th></tr>
+      <tr><td>Toddler</td><td>$26,880</td></tr>
+      <tr><td>Early Childhood Full Day</td><td>$24,740</td></tr>
+      <tr><td>Lower Elementary</td><td>$26,770</td></tr>
+      <tr><td>Upper Elementary</td><td>$27,920</td></tr>
+      <tr><td>Middle School</td><td>$31,850</td></tr>
+      <tr><td>High School</td><td>$32,750</td></tr>
+    </table>
+
+    <h2>Tuition Assistance</h2>
+    <p>WMS offers need-based tuition assistance. Applications open December 1, with a priority deadline in early February. Assistance decisions are confidential and based on verified need and available funds.</p>
+
+    <!-- Calculator Widget -->
+    <section id="wms-ta-calculator" class="ta-calculator">
+      <h2>Estimate Your Family’s Tuition & Aid (Illustrative)</h2>
+      <p class="disclaimer">
+        This tool provides an <strong>illustrative estimate</strong>. Actual awards require a Tuition Assistance Application via Blackbaud and committee review.
+      </p>
+
+      <form id="calc-form" novalidate>
+        <div class="field">
+          <label for="program">Program</label>
+          <select id="program" required>
+            <option value="Toddler">Toddler</option>
+            <option value="Early Childhood Full Day">Early Childhood Full Day</option>
+            <option value="Lower Elementary">Lower Elementary</option>
+            <option value="Upper Elementary">Upper Elementary</option>
+            <option value="Middle School">Middle School</option>
+            <option value="High School">High School</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="agi">Household AGI</label>
+          <select id="agi" required>
+            <option value="45000">&lt; $50k</option>
+            <option value="90000">$50k–$100k</option>
+            <option value="150000">$100k–$200k</option>
+            <option value="250000">$200k–$300k</option>
+            <option value="350000">$300k–$400k</option>
+            <option value="500000">&gt; $400k</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="students">Number of Students</label>
+          <select id="students" required>
+            <option value="1">1</option>
+            <option value="2">2</option>
+            <option value="3">3</option>
+          </select>
+        </div>
+
+        <div class="actions">
+          <button type="button" id="add-student" class="secondary">Add Student</button>
+          <button type="submit" id="estimate" class="primary">Estimate</button>
+          <button type="button" id="reset" class="link">Reset</button>
+        </div>
+      </form>
+
+      <div id="students-list"></div>
+
+      <div id="results" class="results" hidden>
+        <h3>Illustrative Results</h3>
+        <div class="grid">
+          <div><strong>Total Tuition:</strong> <span id="publishedTotal">$0</span></div>
+          <div><strong>Estimated Family Contribution:</strong> <span id="efc">$0</span></div>
+          <div><strong>Illustrative Aid Range:</strong> <span id="aidRange">$0–$0</span></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>&copy; 2026 Woodinville Montessori School</p>
+  </footer>
+
+  <script>
+    const TUITION = {
+      "Toddler": 26880,
+      "Early Childhood Full Day": 24740,
+      "Lower Elementary": 26770,
+      "Upper Elementary": 27920,
+      "Middle School": 31850,
+      "High School": 32750
+    };
+
+    const studentsChosen = [];
+    const agiEl = document.getElementById('agi');
+    const programEl = document.getElementById('program');
+    const numStudentsEl = document.getElementById('students');
+    const addBtn = document.getElementById('add-student');
+    const form = document.getElementById('calc-form');
+    const list = document.getElementById('students-list');
+    const results = document.getElementById('results');
+    const publishedTotalEl = document.getElementById('publishedTotal');
+    const efcEl = document.getElementById('efc');
+    const aidRangeEl = document.getElementById('aidRange');
+
+    function estimateFamilyContribution(agi, numStudents, publishedTotal) {
+      let pct;
+      if (agi < 50000) pct = 0.30;
+      else if (agi < 100000) pct = 0.45;
+      else if (agi < 200000) pct = 0.65;
+      else if (agi < 300000) pct = 0.80;
+      else if (agi < 400000) pct = 0.90;
+      else pct = 1.00;
+      const siblingFactor = numStudents === 1 ? 1.00 : (numStudents === 2 ? 0.95 : 0.90);
+      return Math.round(publishedTotal * pct * siblingFactor);
+    }
+
+    function formatUSD(n) {
+      return n.toLocaleString('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
+    }
+
+    function renderList() {
+      list.innerHTML = '';
+      studentsChosen.forEach((s, idx) => {
+        const div = document.createElement('div');
+        div.className = 'student-pill';
+        div.innerHTML = `<strong>Student ${idx+1}</strong> Program: ${s.program} | Tuition: ${formatUSD(s.publishedTuition)}`;
+        list.appendChild(div);
+      });
+    }
+
+    addBtn.addEventListener('click', () => {
+      const program = programEl.value;
+      const t = TUITION[program];
+      if (!t) return;
+      if (studentsChosen.length >= parseInt(numStudentsEl.value, 10)) {
+        alert('You have already added all students selected.');
+        return;
+      }
+      studentsChosen.push({ program, publishedTuition: t });
+      renderList();
+    });
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (studentsChosen.length === 0) {
+        alert('Add at least one student.');
+        return;
+      }
+      const agi = parseInt(agiEl.value, 10);
+      const numStudents = studentsChosen.length;
+      const publishedTotal = studentsChosen.reduce((sum, s) => sum + s.publishedTuition, 0);
+      const efc = estimateFamilyContribution(agi, numStudents, publishedTotal);
+      const aid = Math.max(0, publishedTotal - efc);
+      const low = Math.max(0, Math.round(aid * 0.90));
+      const high = Math.max(0, Math.round(aid * 1.10));
+      publishedTotalEl.textContent = formatUSD(publishedTotal);
+      efcEl.textContent = formatUSD(efc);
+      aidRangeEl.textContent = `${formatUSD(low)} – ${formatUSD(high)}`;
+      results.hidden = false;
+    });
+
+    document.getElementById('reset').addEventListener('click', () => {
+      studentsChosen.splice(0, studentsChosen.length);
+      renderList();
+      results.hidden = true;
+    });
+  </script>
+</body>
+</html>
